@@ -2,6 +2,7 @@
 
 import { UI_CONSTANTS, COLORS } from '../constants/GameConstants.js';
 import { Utils } from '../utils/Utils.js';
+import { Sanitizer } from '../utils/Sanitizer.js';
 import { MineMenuUI } from './menus/MineMenuUI.js';
 import { OptionsUI } from './OptionsUI.js';
 import { SkillsUI } from './SkillsUI.js';
@@ -75,7 +76,7 @@ export class UI {
             onContinue: () => this.resumeGame()
         });
         this.skillsUI = null; // Will be initialized when game is set
-        
+
         // Animation state for tooltips
         this.animationTimeout1 = null;
         this.animationTimeout2 = null;
@@ -107,7 +108,7 @@ export class UI {
 
     setGame(game) {
         this.game = game;
-        
+
         // If we have a SkillsUI and it's visible, refresh it
         if (this.skillsUI && this.game.player) {
             this.skillsUI.updateDisplay();
@@ -247,13 +248,13 @@ export class UI {
             duration: 0, // Don't auto-close
             backgroundImage: 'assets/images/ui/dialogs/area_bg.png'
         });
-        
+
         // Play victory fanfare
         if (this.game?.audioSystem) {
             this.game.audioSystem.playSound('achievement');
         }
     }
-    
+
     hideDwarvenAnnouncement() {
         if (this.dwarvenAnnouncementTimer) {
             clearTimeout(this.dwarvenAnnouncementTimer);
@@ -376,7 +377,7 @@ export class UI {
             console.log(`   ${name}: ${element ? '✅ found' : '❌ missing'}`);
         }
     }
-    
+
     setupEventListeners() {
         console.log('UI: Setting up event listeners...');
 
@@ -571,7 +572,7 @@ export class UI {
 
         console.log('UI: Event listeners setup complete');
     }
-    
+
     initializeInventory() {
         console.log('UI: Initializing inventory...');
         const inventoryGrid = this.elements.inventoryPanel?.querySelector('.inventory-grid');
@@ -607,7 +608,7 @@ export class UI {
         }
         console.log('UI: Inventory initialized with 40 slots');
     }
-    
+
     initializeEquipment() {
         const slotsContainer = this.elements.equipmentPanel?.querySelector('.equipment-slots');
         const slotElements = slotsContainer?.querySelectorAll('.slot');
@@ -632,17 +633,17 @@ export class UI {
             });
         }
     }
-    
+
     initializeDialogs() {
         // Dialog system is initialized in showDialog method
     }
-    
+
     initializeContextMenu() {
         if (!this.elements.contextMenu) {
             console.warn('Context menu not found, skipping context menu initialization');
             return;
         }
-        
+
         this.elements.contextMenu.addEventListener('click', (e) => {
             if (e.target.classList.contains('context-menu-item')) {
                 const action = e.target.dataset.action;
@@ -652,7 +653,7 @@ export class UI {
             }
         });
     }
-    
+
     initializeTooltips() {
         console.log('UI: Initializing tooltips...');
         // Tooltip system
@@ -970,7 +971,7 @@ export class UI {
             this.elements.statsPanel.style.transition = 'all 0.3s ease';
             this.elements.statsPanel.style.opacity = '1';
             this.elements.statsPanel.style.transform = 'translate(-50%, -50%) scale(1)';
-            
+
             // Update achievements and skills data after animation starts
             if (this.game && this.game.achievementSystem) {
                 this.updateAchievements(this.game.achievementSystem);
@@ -1036,7 +1037,7 @@ export class UI {
             }
         }
     }
-    
+
     updateGameInfo(gameState) {
         // Update area name
         if (this.elements.areaName && gameState.area) {
@@ -1045,7 +1046,7 @@ export class UI {
                 this.elements.exitCount.textContent = gameState.area.getExitCount();
             }
         }
-        
+
         // Update player stats
         if (gameState.player) {
             if (this.elements.playerLevel) {
@@ -1053,7 +1054,7 @@ export class UI {
             }
             if (this.elements.playerHealth) {
                 this.elements.playerHealth.textContent = `${gameState.player.health}/${gameState.player.maxHealth}`;
-                
+
                 // Update health bar color based on percentage
                 const healthPercentage = gameState.player.health / gameState.player.maxHealth;
                 if (healthPercentage < 0.25) {
@@ -1071,17 +1072,17 @@ export class UI {
                 this.elements.playerCoins.textContent = Utils.formatNumber(gameState.player.coins);
             }
         }
-        
+
         // Update timer
         if (this.elements.timeRemaining && gameState.timeRemaining !== undefined) {
             this.elements.timeRemaining.textContent = Utils.formatTime(gameState.timeRemaining);
-            
+
             // Show/hide timer based on game mode
             const timerElement = this.elements.timeRemaining.parentElement;
             if (timerElement) {
                 if (gameState.gameMode === 'gauntlet') {
                     timerElement.classList.remove('hidden');
-                    
+
                     // Add warning colors
                     if (gameState.timeRemaining < 10) {
                         this.elements.timeRemaining.style.color = COLORS.UI_WARNING;
@@ -1096,25 +1097,25 @@ export class UI {
             }
         }
     }
-    
+
     updateInventory(inventory) {
         for (let i = 0; i < this.inventorySlots.length; i++) {
             const slot = this.inventorySlots[i];
             const item = inventory.getSlot(i);
-            
+
             this.updateInventorySlot(slot, item, i);
         }
     }
-    
+
     updateInventorySlot(slot, item, index) {
         if (!slot) return;
-        
-        slot.innerHTML = '';
+
+        slot.textContent = '';
         slot.classList.remove('has-item', 'selected');
-        
+
         if (item) {
             slot.classList.add('has-item');
-            
+
             // Try to use item sprite if available
             let sprite = null;
             if (this.game && this.game.itemSprites) {
@@ -1129,7 +1130,7 @@ export class UI {
                     sprite = this.game.itemSprites.get(spriteKey);
                 }
             }
-            
+
             if (sprite) {
                 // Item sprite
                 const icon = document.createElement('img');
@@ -1166,7 +1167,7 @@ export class UI {
                     slot.appendChild(icon);
                 }
             }
-            
+
             // Item count
             if (item.count > 1) {
                 const count = document.createElement('span');
@@ -1174,14 +1175,14 @@ export class UI {
                 count.textContent = item.count;
                 slot.appendChild(count);
             }
-            
+
             // Durability indicator
             if (item.durability !== undefined) {
                 const durability = document.createElement('div');
                 durability.className = 'durability-bar';
                 const percentage = (item.durability / item.maxDurability) * 100;
                 durability.style.setProperty('--durability-percent', percentage + '%');
-                
+
                 if (percentage < 25) {
                     durability.style.backgroundColor = COLORS.UI_WARNING;
                 } else if (percentage < 50) {
@@ -1189,26 +1190,26 @@ export class UI {
                 } else {
                     durability.style.backgroundColor = COLORS.UI_SUCCESS;
                 }
-                
+
                 slot.appendChild(durability);
             }
-            
+
             // Add tooltip
             this.addTooltip(slot, this.createItemTooltip(item), item);
         }
-        
+
         // Highlight selected slot
         // Note: We need to get the selected slot from the inventory object
         // For now, we'll assume the inventory object is available in the UI class
         // In a proper implementation, this should be passed as a parameter
-        if (this.game && this.game.currentMode && this.game.currentMode.player && 
+        if (this.game && this.game.currentMode && this.game.currentMode.player &&
             this.game.currentMode.player.inventory) {
             if (index === this.game.currentMode.player.inventory.selectedSlot) {
                 slot.classList.add('selected');
             }
         }
     }
-    
+
     updateEquipment(equipment) {
         if (!equipment) {
             equipment = this.game?.player?.equipment;
@@ -1227,21 +1228,21 @@ export class UI {
             this.updateEquipmentSlot(slotElement, item, slotType);
         }
     }
-    
+
     updateEquipmentSlot(slotElement, item, slotType) {
         if (!slotElement) return;
-        
-        slotElement.innerHTML = '';
+
+        slotElement.textContent = '';
         slotElement.classList.remove('has-item');
-        
+
         const label = slotElement.querySelector('.slot-label');
         if (label) {
             slotElement.appendChild(label);
         }
-        
+
         if (item) {
             slotElement.classList.add('has-item');
-            
+
             // Try to use item sprite if available
             let sprite = null;
             if (this.game && this.game.itemSprites) {
@@ -1256,7 +1257,7 @@ export class UI {
                     sprite = this.game.itemSprites.get(spriteKey);
                 }
             }
-            
+
             if (sprite) {
                 // Item sprite
                 const icon = document.createElement('img');
@@ -1293,14 +1294,14 @@ export class UI {
                     slotElement.appendChild(icon);
                 }
             }
-            
+
             // Durability indicator
             if (item.durability !== undefined) {
                 const durability = document.createElement('div');
                 durability.className = 'durability-bar';
                 const percentage = (item.durability / item.maxDurability) * 100;
                 durability.style.setProperty('--durability-percent', percentage + '%');
-                
+
                 if (percentage < 25) {
                     durability.style.backgroundColor = COLORS.UI_WARNING;
                 } else if (percentage < 50) {
@@ -1308,10 +1309,10 @@ export class UI {
                 } else {
                     durability.style.backgroundColor = COLORS.UI_SUCCESS;
                 }
-                
+
                 slotElement.appendChild(durability);
             }
-            
+
             // Add tooltip
             this.addTooltip(slotElement, this.createItemTooltip(item), item);
         } else {
@@ -1320,31 +1321,31 @@ export class UI {
             this.hideTooltip();
         }
     }
-    
+
     showInventory() {
         if (!this.elements.inventoryPanel) {
             console.warn('Inventory panel not found, cannot show inventory');
             return;
         }
-        
+
         if (this.isInventoryOpen) return;
-        
+
         this.isInventoryOpen = true;
         this.elements.inventoryPanel.classList.remove('hidden');
-        
+
         // Set background image
         this.elements.inventoryPanel.style.backgroundImage = 'url(assets/images/ui/dialogs/dialog_bg.png)';
         this.elements.inventoryPanel.style.backgroundSize = 'cover';
         this.elements.inventoryPanel.style.minWidth = '600px';
-        
+
         // Play sound
         if (this.audioSystem && typeof this.audioSystem.playSound === 'function') {
             this.audioSystem.playSound('inventory_open');
         }
-        
+
         this.elements.inventoryPanel.style.opacity = '0';
         this.elements.inventoryPanel.style.transform = 'translate(-50%, -50%) scale(0.9)';
-        
+
         // Animate in
         setTimeout(() => {
             this.elements.inventoryPanel.style.transition = 'all 0.3s ease';
@@ -1352,7 +1353,7 @@ export class UI {
             this.elements.inventoryPanel.style.transform = 'translate(-50%, -50%) scale(1)';
         }, 10);
     }
-    
+
     hideInventory() {
         if (!this.elements.inventoryPanel) {
             console.warn('Inventory panel not found, cannot hide inventory');
@@ -1363,16 +1364,16 @@ export class UI {
         this.elements.inventoryPanel.style.transition = 'all 0.3s ease';
         this.elements.inventoryPanel.style.opacity = '0';
         this.elements.inventoryPanel.style.transform = 'translate(-50%, -50%) scale(0.9)';
-        
+
         // Clear selection
         this.selectedInventorySlot = -1;
         this.updateInventoryButtonStates();
-        
+
         setTimeout(() => {
             this.elements.inventoryPanel.classList.add('hidden');
         }, 300);
     }
-    
+
     showEquipment() {
         console.log('UI: showEquipment called');
         if (!this.elements.equipmentPanel) {
@@ -1400,27 +1401,27 @@ export class UI {
             this.elements.equipmentPanel.style.transform = 'translate(-50%, -50%) scale(1)';
         }, 10);
     }
-    
+
     hideEquipment() {
         if (!this.elements.equipmentPanel) {
             console.warn('Equipment panel not found, cannot hide equipment');
             return;
         }
-        
+
         this.isEquipmentOpen = false;
         this.elements.equipmentPanel.style.transition = 'all 0.3s ease';
         this.elements.equipmentPanel.style.opacity = '0';
         this.elements.equipmentPanel.style.transform = 'translate(-50%, -50%) scale(0.9)';
-        
+
         // Clear selection
         this.selectedEquipmentSlot = null;
         this.updateEquipmentButtonStates();
-        
+
         setTimeout(() => {
             this.elements.equipmentPanel.classList.add('hidden');
         }, 300);
     }
-    
+
     toggleInventory() {
         if (this.isInventoryOpen) {
             this.hideInventory();
@@ -1431,7 +1432,7 @@ export class UI {
             }
         }
     }
-    
+
     toggleEquipment() {
         if (this.isEquipmentOpen) {
             this.hideEquipment();
@@ -1442,36 +1443,40 @@ export class UI {
             }
         }
     }
-    
+
     showDialog(title, message, options = [], callback = null, autoHide = true) {
         if (!this.elements.dialogContainer) {
             console.warn('Dialog container not found, cannot show dialog');
             return;
         }
-        
+
         this.currentDialog = { title, message, options, callback };
-        
+
         const dialogTitle = this.elements.dialogContainer.querySelector('#dialogTitle');
         const dialogMessage = this.elements.dialogContainer.querySelector('#dialogMessage');
         const dialogOptions = this.elements.dialogContainer.querySelector('#dialogOptions');
-        
+
         if (dialogTitle) dialogTitle.textContent = title;
-        if (dialogMessage) dialogMessage.innerHTML = message;
-        if (dialogOptions) dialogOptions.innerHTML = '';
-        
+        if (dialogMessage) {
+            // Allow rich content for options menu, but sanitize basic tags
+            const allowedTags = ['div', 'p', 'span', 'br', 'b', 'i', 'strong', 'em', 'h3', 'h4', 'ul', 'li', 'input', 'label', 'select', 'option', 'button', 'img'];
+            dialogMessage.innerHTML = Sanitizer.sanitizeHTML(message, allowedTags);
+        }
+        if (dialogOptions) dialogOptions.textContent = '';
+
         options.forEach((option, index) => {
             const button = document.createElement('button');
             button.textContent = option.text;
             button.className = 'dialog-option';
-            
+
             if (option.primary) {
                 button.classList.add('primary');
             }
-            
+
             if (option.danger) {
                 button.classList.add('danger');
             }
-            
+
             button.addEventListener('click', () => {
                 if (callback) {
                     callback(option.value);
@@ -1480,30 +1485,30 @@ export class UI {
                     this.hideDialog(); // Only auto-hide if requested
                 }
             });
-            
+
             dialogOptions.appendChild(button);
         });
-        
+
         this.elements.dialogContainer.classList.remove('hidden');
         this.elements.dialogContainer.style.opacity = '0';
-        
+
         // Animate in
         setTimeout(() => {
             this.elements.dialogContainer.style.transition = 'opacity 0.3s ease';
             this.elements.dialogContainer.style.opacity = '1';
         }, 10);
     }
-    
+
     hideDialog() {
         this.elements.dialogContainer.style.transition = 'opacity 0.3s ease';
         this.elements.dialogContainer.style.opacity = '0';
-        
+
         setTimeout(() => {
             this.elements.dialogContainer.classList.add('hidden');
             this.currentDialog = null;
         }, 300);
     }
-    
+
     showStoryDialog(title, message, choices, callback) {
         // Convert story choices to dialog options
         const options = choices.map((choice, index) => ({
@@ -1522,8 +1527,8 @@ export class UI {
             this.hideDialog();
         }
     }
-    
-    
+
+
     loadOptions() {
         try {
             const stored = localStorage.getItem('minequest_options');
@@ -1553,7 +1558,7 @@ export class UI {
             };
         }
     }
-    
+
     showConfirmDialog(title, message, onConfirm) {
         this.showDialog(
             title,
@@ -1571,46 +1576,46 @@ export class UI {
             false // Don't auto-hide, let callback handle it
         );
     }
-    
+
     showContextMenu(x, y, items) {
         if (!this.elements.contextMenu) {
             console.warn('Context menu not found, cannot show context menu');
             return;
         }
-        
+
         this.hideContextMenu();
-        
+
         const menuContent = this.elements.contextMenu.querySelector('.context-menu-content');
         if (!menuContent) {
             console.warn('Context menu content not found, cannot show context menu');
             return;
         }
-        
-        menuContent.innerHTML = '';
-        
+
+        menuContent.textContent = '';
+
         items.forEach(item => {
             const menuItem = document.createElement('div');
             menuItem.className = 'context-menu-item';
             menuItem.textContent = item.text;
             menuItem.dataset.action = item.action;
             menuItem.dataset.data = JSON.stringify(item.data || {});
-            
+
             if (item.danger) {
                 menuItem.classList.add('danger');
             }
-            
+
             if (item.disabled) {
                 menuItem.classList.add('disabled');
             }
-            
+
             menuContent.appendChild(menuItem);
         });
-        
+
         // Position menu
         this.elements.contextMenu.style.left = x + 'px';
         this.elements.contextMenu.style.top = y + 'px';
         this.elements.contextMenu.classList.remove('hidden');
-        
+
         // Adjust position if menu goes off screen
         const rect = this.elements.contextMenu.getBoundingClientRect();
         if (rect.right > window.innerWidth) {
@@ -1620,34 +1625,34 @@ export class UI {
             this.elements.contextMenu.style.top = (y - rect.height) + 'px';
         }
     }
-    
+
     hideContextMenu() {
         this.elements.contextMenu.classList.add('hidden');
         this.currentContextMenu = null;
     }
-    
+
     handleContextMenuAction(action, data) {
         this.triggerEvent('contextMenuAction', { action, data });
     }
-    
+
     showLoadingScreen(message = 'Loading...') {
         if (!this.elements.loadingScreen) {
             console.warn('Loading screen not found, cannot show loading screen');
             return;
         }
-        
+
         const loadingContent = this.elements.loadingScreen.querySelector('.loading-content p');
         if (loadingContent) {
             loadingContent.textContent = message;
         }
-        
+
         this.elements.loadingScreen.classList.remove('hidden');
     }
-    
+
     hideLoadingScreen() {
         this.elements.loadingScreen.classList.add('hidden');
     }
-    
+
     adjustNotificationPositions() {
         // Adjust positions of remaining notifications
         this.activeNotifications.forEach((notification, index) => {
@@ -1659,7 +1664,7 @@ export class UI {
             }
         });
     }
-    
+
     addTooltip(element, content, item = null) {
         // Remove any existing tooltip listeners first
         this.removeTooltipListeners(element);
@@ -1678,7 +1683,7 @@ export class UI {
         // Store the listeners for later removal
         element._tooltipListeners = { mouseenterHandler, mouseleaveHandler };
     }
-    
+
     removeTooltipListeners(element) {
         if (element._tooltipListeners) {
             const { mouseenterHandler, mouseleaveHandler } = element._tooltipListeners;
@@ -1687,7 +1692,7 @@ export class UI {
             delete element._tooltipListeners;
         }
     }
-    
+
     showTooltip(element, content, item = null) {
         if (!this.tooltipElement) {
             console.error('UI: Tooltip element not initialized, cannot show tooltip');
@@ -1700,7 +1705,8 @@ export class UI {
         }
 
         // Set content first to measure tooltip size
-        this.tooltipElement.innerHTML = content;
+        const allowedTags = ['div', 'p', 'span', 'br', 'b', 'i', 'strong', 'em'];
+        this.tooltipElement.innerHTML = Sanitizer.sanitizeHTML(content, allowedTags);
         this.tooltipElement.style.display = 'block';
         this.tooltipElement.style.visibility = 'visible';
         this.tooltipElement.style.opacity = '1';
@@ -1741,7 +1747,7 @@ export class UI {
             }
         }
     }
-    
+
     hideTooltip() {
         this.stopKhuzdulAnimation();
 
@@ -1797,7 +1803,7 @@ export class UI {
             element.classList.remove('coin-animation');
         }, 500);
     }
-    
+
     handleEscape() {
         // Prevent rapid ESC key presses from causing issues (within 200ms)
         const now = Date.now();
@@ -1805,7 +1811,7 @@ export class UI {
             console.log('ESC cooldown active, ignoring');
             return;
         }
-        
+
         if (this.currentDialog) {
             if (typeof this.hideDialog === 'function') {
                 this.hideDialog();
@@ -1857,94 +1863,94 @@ export class UI {
             this.lastEscapeTime = now; // Reset cooldown after action
         }
     }
-    
+
     handleInventoryClick(e) {
         const index = parseInt(e.currentTarget.dataset.index);
         this.triggerEvent('inventoryClick', { index, slot: e.currentTarget });
     }
-    
+
     handleInventoryRightClick(e) {
         e.preventDefault();
         const index = parseInt(e.currentTarget.dataset.index);
-        this.triggerEvent('inventoryRightClick', { 
-            index, 
+        this.triggerEvent('inventoryRightClick', {
+            index,
             slot: e.currentTarget,
             x: e.clientX,
             y: e.clientY
         });
     }
-    
+
     handleEquipmentClick(slotType) {
         this.triggerEvent('equipmentClick', { slotType });
     }
-    
+
     handleEquipmentRightClick(slotType, e) {
         e.preventDefault();
-        this.triggerEvent('equipmentRightClick', { 
+        this.triggerEvent('equipmentRightClick', {
             slotType,
             x: e.clientX,
             y: e.clientY
         });
     }
-    
+
     handleDragStart(e) {
         const index = parseInt(e.target.dataset.index);
         e.dataTransfer.effectAllowed = 'move';
         e.dataTransfer.setData('text/plain', index);
         e.target.style.opacity = '0.5';
     }
-    
+
     handleDragOver(e) {
         e.preventDefault();
         e.dataTransfer.dropEffect = 'move';
     }
-    
+
     handleDrop(e) {
         e.preventDefault();
         const fromIndex = parseInt(e.dataTransfer.getData('text/plain'));
         const toIndex = parseInt(e.currentTarget.dataset.index);
-        
+
         this.triggerEvent('inventoryMove', { fromIndex, toIndex });
     }
-    
+
     handleDragEnd(e) {
         e.target.style.opacity = '1';
     }
-    
+
     triggerEvent(eventName, data) {
         const event = new CustomEvent(eventName, { detail: data });
         document.dispatchEvent(event);
     }
-    
+
     setEventListeners(listeners) {
         // Set up custom event listeners
         for (const [event, callback] of Object.entries(listeners)) {
             document.addEventListener(event, callback);
         }
     }
-    
+
     updateHealthBar(current, max) {
         const percentage = (current / max) * 100;
         // Update health bar visual if it exists
         this.triggerEvent('healthUpdate', { current, max, percentage });
     }
-    
+
     updateExperienceBar(current, max) {
         const percentage = (current / max) * 100;
         // Update experience bar visual if it exists
         this.triggerEvent('experienceUpdate', { current, max, percentage });
     }
-    
+
     showDamageNumber(x, y, damage, type = 'damage') {
         if (!this.elements.gameCanvas) {
             console.warn('Game canvas not found, cannot show damage number');
             return;
         }
-        
+
         const damageElement = document.createElement('div');
         damageElement.className = `damage-number ${type}`;
         damageElement.textContent = damage > 0 ? `-${damage}` : `+${Math.abs(damage)}`;
-        
+
         // Position relative to canvas
         const canvasRect = this.elements.gameCanvas.getBoundingClientRect();
         damageElement.style.position = 'fixed';
@@ -1956,7 +1962,7 @@ export class UI {
         damageElement.style.pointerEvents = 'none';
         damageElement.style.textShadow = '2px 2px 4px rgba(0, 0, 0, 0.8)';
         damageElement.style.transition = 'all 1s ease-out';
-        
+
         if (type === 'damage') {
             damageElement.style.color = COLORS.DAMAGE_PHYSICAL;
         } else if (type === 'heal') {
@@ -1964,15 +1970,15 @@ export class UI {
         } else if (type === 'experience') {
             damageElement.style.color = COLORS.DAMAGE_EXPERIENCE;
         }
-        
+
         document.body.appendChild(damageElement);
-        
+
         // Animate
         setTimeout(() => {
             damageElement.style.transform = 'translateY(-60px) scale(1.2)';
             damageElement.style.opacity = '0';
         }, 10);
-        
+
         // Remove
         setTimeout(() => {
             if (document.body.contains(damageElement)) {
@@ -1980,44 +1986,44 @@ export class UI {
             }
         }, 1000);
     }
-    
+
     showMiningProgress(x, y, progress) {
         // Show mining progress bar at position
         this.triggerEvent('miningProgress', { x, y, progress });
     }
-    
+
     hideMiningProgress() {
         this.triggerEvent('miningProgress', { x: -1, y: -1, progress: 0 });
     }
-    
+
     resizeCanvas() {
         if (!this.elements.gameCanvas) {
             console.warn('Game canvas not found, cannot resize canvas');
             return;
         }
-        
+
         // Handle canvas resizing for different screen sizes
         const container = this.elements.gameCanvas.parentElement;
         if (!container) {
             console.warn('Canvas container not found, cannot resize canvas');
             return;
         }
-        
+
         const maxSize = Math.min(container.clientWidth, container.clientHeight, window.innerWidth - 40, window.innerHeight - 200);
         const size = Math.floor(maxSize / 64) * 64; // Ensure it's a multiple of 64
-        
+
         if (size > 0) {
             this.elements.gameCanvas.width = size;
             this.elements.gameCanvas.height = size;
-            
+
             this.triggerEvent('canvasResized', { width: size, height: size });
         }
     }
-    
+
     handleResize() {
         this.resizeCanvas();
     }
-    
+
     // Initialize resize handler
     initializeResizeHandler() {
         window.addEventListener('resize', Utils.debounce(() => this.handleResize(), 250));
@@ -2159,7 +2165,7 @@ export class UI {
     handleInventoryClick(e) {
         console.log('UI: Inventory slot clicked:', e.currentTarget.dataset.index);
         const slotIndex = parseInt(e.currentTarget.dataset.index);
-        
+
         // Select the clicked inventory slot
         this.selectInventorySlot(slotIndex);
     }
@@ -2205,7 +2211,7 @@ export class UI {
 
     handleEquipmentClick(slotType) {
         console.log('UI: Equipment slot clicked:', slotType);
-        
+
         // Select the clicked equipment slot
         this.selectEquipmentSlot(slotType);
     }
@@ -2219,7 +2225,7 @@ export class UI {
     // Selection methods
     selectInventorySlot(slotIndex) {
         console.log('UI: Selecting inventory slot:', slotIndex);
-        
+
         // Clear previous selection
         if (this.selectedInventorySlot !== -1) {
             const prevSlot = this.inventorySlots[this.selectedInventorySlot];
@@ -2227,23 +2233,23 @@ export class UI {
                 prevSlot.classList.remove('selected');
             }
         }
-        
+
         // Set new selection
         this.selectedInventorySlot = slotIndex;
-        
+
         // Update visual selection
         const slot = this.inventorySlots[slotIndex];
         if (slot) {
             slot.classList.add('selected');
         }
-        
+
         // Update button states
         this.updateInventoryButtonStates();
     }
-    
+
     selectEquipmentSlot(slotType) {
         console.log('UI: Selecting equipment slot:', slotType);
-        
+
         // Clear previous selection
         if (this.selectedEquipmentSlot) {
             const prevSlot = this.equipmentSlots.get(this.selectedEquipmentSlot);
@@ -2251,41 +2257,41 @@ export class UI {
                 prevSlot.classList.remove('selected');
             }
         }
-        
+
         // Set new selection
         this.selectedEquipmentSlot = slotType;
-        
+
         // Update visual selection
         const slot = this.equipmentSlots.get(slotType);
         if (slot) {
             slot.classList.add('selected');
         }
-        
+
         // Update button states
         this.updateEquipmentButtonStates();
     }
-    
+
     updateInventoryButtonStates() {
         const dropBtn = document.getElementById('inventoryDropBtn');
         const equipBtn = document.getElementById('inventoryEquipBtn');
         const useBtn = document.getElementById('inventoryUseBtn');
-        
+
         if (!this.game || !this.game.currentMode || !this.game.currentMode.player) return;
-        
+
         const item = this.game.currentMode.player.inventory.getSlot(this.selectedInventorySlot);
-        
+
         if (dropBtn) dropBtn.disabled = !item;
         if (equipBtn) equipBtn.disabled = !item || item.type !== 'equipment';
         if (useBtn) useBtn.disabled = !item || item.type !== 'consumable';
     }
-    
+
     updateEquipmentButtonStates() {
         const unequipBtn = document.getElementById('equipmentUnequipBtn');
-        
+
         if (!this.game || !this.game.currentMode || !this.game.currentMode.player) return;
-        
+
         const item = this.game.currentMode.player.equipment.getSlot(this.selectedEquipmentSlot);
-        
+
         if (unequipBtn) unequipBtn.disabled = !item;
     }
 
@@ -2293,28 +2299,28 @@ export class UI {
     handleInventoryDrop() {
         console.log('UI: Handle inventory drop for slot:', this.selectedInventorySlot);
         if (this.selectedInventorySlot === -1) return;
-        
+
         this.triggerEvent('inventoryDrop', { slotIndex: this.selectedInventorySlot });
     }
-    
+
     handleInventoryEquip() {
         console.log('UI: Handle inventory equip for slot:', this.selectedInventorySlot);
         if (this.selectedInventorySlot === -1) return;
-        
+
         this.triggerEvent('inventoryEquip', { slotIndex: this.selectedInventorySlot });
     }
-    
+
     handleInventoryUse() {
         console.log('UI: Handle inventory use for slot:', this.selectedInventorySlot);
         if (this.selectedInventorySlot === -1) return;
-        
+
         this.triggerEvent('inventoryUse', { slotIndex: this.selectedInventorySlot });
     }
-    
+
     handleEquipmentUnequip() {
         console.log('UI: Handle equipment unequip for slot:', this.selectedEquipmentSlot);
         if (!this.selectedEquipmentSlot) return;
-        
+
         this.triggerEvent('equipmentUnequip', { slotType: this.selectedEquipmentSlot });
     }
 
@@ -2357,13 +2363,13 @@ export class UI {
             item.textContent = option.text;
             item.dataset.action = option.action;
             item.dataset.data = JSON.stringify(option.data || {});
-            
+
             // Add click event listener
             item.addEventListener('click', () => {
                 this.handleContextMenuAction(option.action, option.data);
                 this.hideContextMenu();
             });
-            
+
             content.appendChild(item);
         });
 
@@ -2573,20 +2579,20 @@ export class UI {
     sortInventory() {
         console.log('UI: Sorting inventory');
         if (!this.game || !this.game.currentMode || !this.game.currentMode.player) return;
-        
+
         const inventory = this.game.currentMode.player.inventory;
         if (!inventory) return;
-        
+
         // Sort the inventory using the inventory's sortItems method
         inventory.sortItems();
-        
+
         // Update the UI to reflect the sorted inventory
         this.updateInventory(inventory);
-        
+
         // Clear selection
         this.selectedInventorySlot = -1;
         this.updateInventoryButtonStates();
-        
+
         this.showNotification('Inventory sorted!', 'success');
     }
 
@@ -2594,7 +2600,7 @@ export class UI {
         for (let i = 0; i < this.inventorySlots.length; i++) {
             const slot = this.inventorySlots[i];
             const item = inventory.getSlot(i);
-            
+
             this.updateInventorySlot(slot, item, i);
         }
     }
@@ -2718,7 +2724,7 @@ export class UI {
         // Update special stats
         this.setElementText('statLuck', player.stats.luck);
         this.setElementText('statSpeed', `${player.stats.speed.toFixed(1)}x`);
-        this.setElementText('statStatusEffects', player.statusEffects.size > 0 ? 
+        this.setElementText('statStatusEffects', player.statusEffects.size > 0 ?
             Array.from(player.statusEffects.keys()).join(', ') : 'None');
 
         // Update playtime
@@ -2747,19 +2753,19 @@ export class UI {
             console.warn('Achievements panel not found, cannot show achievements');
             return;
         }
-        
+
         if (this.isAchievementsOpen) return;
-        
+
         this.isAchievementsOpen = true;
         this.elements.achievementsPanel.classList.remove('hidden');
         this.elements.achievementsPanel.style.opacity = '0';
         this.elements.achievementsPanel.style.transform = 'translate(-50%, -50%) scale(0.9)';
-        
+
         // Update achievements display
         if (this.game && this.game.player) {
             this.updateAchievements(this.game.player);
         }
-        
+
         // Animate in
         setTimeout(() => {
             this.elements.achievementsPanel.style.transition = 'all 0.3s ease';
@@ -2767,18 +2773,18 @@ export class UI {
             this.elements.achievementsPanel.style.transform = 'translate(-50%, -50%) scale(1)';
         }, 10);
     }
-    
+
     hideAchievements() {
         if (!this.elements.achievementsPanel) {
             console.warn('Achievements panel not found, cannot hide achievements');
             return;
         }
-        
+
         this.isAchievementsOpen = false;
         this.elements.achievementsPanel.style.transition = 'all 0.3s ease';
         this.elements.achievementsPanel.style.opacity = '0';
         this.elements.achievementsPanel.style.transform = 'translate(-50%, -50%) scale(0.9)';
-        
+
         setTimeout(() => {
             this.elements.achievementsPanel.classList.add('hidden');
         }, 300);
@@ -2791,11 +2797,11 @@ export class UI {
             const container = document.getElementById(`${category}Achievements`);
             if (container) {
                 container.innerHTML = '';
-                
+
                 // Get achievements for this category
                 if (this.game && this.game.achievementSystem) {
                     const achievements = this.game.achievementSystem.getAchievementsByCategory(category);
-                    
+
                     if (achievements.length === 0) {
                         container.innerHTML = '<div class="achievement-item locked"><span class="achievement-icon">🔒</span><span class="achievement-name">No achievements in this category yet</span></div>';
                     } else {
@@ -2830,14 +2836,14 @@ export class UI {
             console.warn('Skills panel not found, cannot show skills');
             return;
         }
-        
+
         if (this.isSkillsOpen) return;
-        
+
         this.isSkillsOpen = true;
         this.elements.skillsPanel.classList.remove('hidden');
         this.elements.skillsPanel.style.opacity = '0';
         this.elements.skillsPanel.style.transform = 'translate(-50%, -50%) scale(0.9)';
-        
+
         // Show SkillsUI
         if (this.game) {
             if (!this.skillsUI) {
@@ -2845,7 +2851,7 @@ export class UI {
             }
             this.skillsUI.show();
         }
-        
+
         // Animate in
         setTimeout(() => {
             this.elements.skillsPanel.style.transition = 'all 0.3s ease';
@@ -2853,24 +2859,24 @@ export class UI {
             this.elements.skillsPanel.style.transform = 'translate(-50%, -50%) scale(1)';
         }, 10);
     }
-    
+
     hideSkills() {
         if (!this.elements.skillsPanel) {
             console.warn('Skills panel not found, cannot hide skills');
             return;
         }
-        
+
         this.isSkillsOpen = false;
-        
+
         // Hide SkillsUI
         if (this.skillsUI) {
             this.skillsUI.hide();
         }
-        
+
         this.elements.skillsPanel.style.transition = 'all 0.3s ease';
         this.elements.skillsPanel.style.opacity = '0';
         this.elements.skillsPanel.style.transform = 'translate(-50%, -50%) scale(0.9)';
-        
+
         setTimeout(() => {
             this.elements.skillsPanel.classList.add('hidden');
         }, 300);

@@ -1,6 +1,7 @@
 // js/ui/SaveLoadUI.js
 
 import { Utils } from '../utils/Utils.js';
+import { Sanitizer } from '../utils/Sanitizer.js';
 
 export class SaveLoadUI {
     constructor(game, saveSystem) {
@@ -8,27 +9,27 @@ export class SaveLoadUI {
         this.saveSystem = saveSystem;
         this.currentDialog = null;
         this.selectedSlot = null;
-        
+
         // UI elements
         this.dialogContainer = document.getElementById('dialogContainer');
         this.dialogTitle = document.getElementById('dialogTitle');
         this.dialogMessage = document.getElementById('dialogMessage');
         this.dialogOptions = document.getElementById('dialogOptions');
     }
-    
+
     showSaveDialog() {
         const slots = this.saveSystem.getSaveSlots();
-        
+
         let content = '<div class="save-load-dialog">';
         content += '<h3>Select Save Slot</h3>';
         content += '<div class="save-slots">';
-        
+
         slots.forEach(slot => {
             const saveInfo = this.saveSystem.getSaveInfo(slot.slot);
             const isSelected = slot.slot === this.selectedSlot;
-            
+
             content += `<div class="save-slot ${isSelected ? 'selected' : ''}" data-slot="${slot.slot}">`;
-            
+
             if (slot.isEmpty) {
                 content += `<div class="empty-slot">`;
                 content += `<h4>Slot ${slot.slot} - Empty</h4>`;
@@ -40,21 +41,21 @@ export class SaveLoadUI {
             } else {
                 content += `<div class="occupied-slot">`;
                 content += `<div class="slot-header">`;
-                content += `<h4>Slot ${slot.slot} - ${saveInfo.currentAreaName} (Lv.${saveInfo.playerLevel})</h4>`;
-                content += `<span class="save-date">${saveInfo.formattedDate}</span>`;
+                content += `<h4>Slot ${slot.slot} - ${Sanitizer.escapeHTML(saveInfo.currentAreaName)} (Lv.${saveInfo.playerLevel})</h4>`;
+                content += `<span class="save-date">${Sanitizer.escapeHTML(saveInfo.formattedDate)}</span>`;
                 content += `</div>`;
-                
+
                 if (saveInfo.screenshot) {
-                    content += `<img src="${saveInfo.screenshot}" alt="Screenshot" class="save-screenshot">`;
+                    content += `<img src="${Sanitizer.sanitizeAttribute(saveInfo.screenshot)}" alt="Screenshot" class="save-screenshot">`;
                 }
-                
+
                 content += `<div class="slot-info">`;
-                content += `<p><strong>Mode:</strong> ${Utils.capitalize(saveInfo.mode)}</p>`;
+                content += `<p><strong>Mode:</strong> ${Sanitizer.escapeHTML(Utils.capitalize(saveInfo.mode))}</p>`;
                 content += `<p><strong>Level:</strong> ${saveInfo.playerLevel}</p>`;
-                content += `<p><strong>Area:</strong> ${saveInfo.currentAreaName}</p>`;
-                content += `<p><strong>Play Time:</strong> ${saveInfo.formattedPlayTime}</p>`;
+                content += `<p><strong>Area:</strong> ${Sanitizer.escapeHTML(saveInfo.currentAreaName)}</p>`;
+                content += `<p><strong>Play Time:</strong> ${Sanitizer.escapeHTML(saveInfo.formattedPlayTime)}</p>`;
                 content += `</div>`;
-                
+
                 content += `<div class="slot-actions">`;
                 content += `<button class="save-btn" data-slot="${slot.slot}">Save</button>`;
                 content += `<button class="load-btn" data-slot="${slot.slot}">Load</button>`;
@@ -63,13 +64,13 @@ export class SaveLoadUI {
                 content += `</div>`;
                 content += `</div>`;
             }
-            
+
             content += `</div>`;
         });
-        
+
         content += '</div>';
         content += '</div>';
-        
+
         // Use the UI's showDialog method instead of directly manipulating elements
         this.game.ui.showDialog(
             'Save Game',
@@ -86,17 +87,17 @@ export class SaveLoadUI {
             },
             false // Don't auto-hide
         );
-        
+
         // Set up event listeners after the dialog is created
         setTimeout(() => {
             this.setupSaveLoadEventListeners();
         }, 100);
     }
-    
+
     showLoadDialog() {
         const slots = this.saveSystem.getSaveSlots();
         const occupiedSlots = slots.filter(slot => !slot.isEmpty);
-        
+
         if (occupiedSlots.length === 0) {
             this.game.ui.showDialog(
                 'Load Game',
@@ -107,33 +108,33 @@ export class SaveLoadUI {
             );
             return;
         }
-        
+
         let content = '<div class="save-load-dialog">';
         content += '<h3>Select Save to Load</h3>';
         content += '<div class="save-slots">';
-        
+
         occupiedSlots.forEach(slot => {
             const saveInfo = this.saveSystem.getSaveInfo(slot.slot);
             const isSelected = slot.slot === this.selectedSlot;
-            
+
             content += `<div class="save-slot ${isSelected ? 'selected' : ''}" data-slot="${slot.slot}">`;
             content += `<div class="occupied-slot">`;
             content += `<div class="slot-header">`;
-            content += `<h4>Slot ${slot.slot} - ${saveInfo.currentAreaName} (Lv.${saveInfo.playerLevel})</h4>`;
-            content += `<span class="save-date">${saveInfo.formattedDate}</span>`;
+            content += `<h4>Slot ${slot.slot} - ${Sanitizer.escapeHTML(saveInfo.currentAreaName)} (Lv.${saveInfo.playerLevel})</h4>`;
+            content += `<span class="save-date">${Sanitizer.escapeHTML(saveInfo.formattedDate)}</span>`;
             content += `</div>`;
-            
+
             if (saveInfo.screenshot) {
-                content += `<img src="${saveInfo.screenshot}" alt="Screenshot" class="save-screenshot">`;
+                content += `<img src="${Sanitizer.sanitizeAttribute(saveInfo.screenshot)}" alt="Screenshot" class="save-screenshot">`;
             }
-            
+
             content += `<div class="slot-info">`;
-            content += `<p><strong>Mode:</strong> ${Utils.capitalize(saveInfo.mode)}</p>`;
+            content += `<p><strong>Mode:</strong> ${Sanitizer.escapeHTML(Utils.capitalize(saveInfo.mode))}</p>`;
             content += `<p><strong>Level:</strong> ${saveInfo.playerLevel}</p>`;
-            content += `<p><strong>Area:</strong> ${saveInfo.currentAreaName}</p>`;
-            content += `<p><strong>Play Time:</strong> ${saveInfo.formattedPlayTime}</p>`;
+            content += `<p><strong>Area:</strong> ${Sanitizer.escapeHTML(saveInfo.currentAreaName)}</p>`;
+            content += `<p><strong>Play Time:</strong> ${Sanitizer.escapeHTML(saveInfo.formattedPlayTime)}</p>`;
             content += `</div>`;
-            
+
             content += `<div class="slot-actions">`;
             content += `<button class="load-btn primary" data-slot="${slot.slot}">Load</button>`;
             content += `<button class="delete-btn" data-slot="${slot.slot}">Delete</button>`;
@@ -142,10 +143,10 @@ export class SaveLoadUI {
             content += `</div>`;
             content += `</div>`;
         });
-        
+
         content += '</div>';
         content += '</div>';
-        
+
         // Use the UI's showDialog method
         this.game.ui.showDialog(
             'Load Game',
@@ -162,13 +163,13 @@ export class SaveLoadUI {
             },
             false // Don't auto-hide
         );
-        
+
         // Set up event listeners after the dialog is created
         setTimeout(() => {
             this.setupSaveLoadEventListeners();
         }, 100);
     }
-    
+
     showImportDialog() {
         const content = `
             <div class="import-dialog">
@@ -191,7 +192,7 @@ export class SaveLoadUI {
                 </div>
             </div>
         `;
-        
+
         this.game.ui.showDialog(
             'Import Save',
             content,
@@ -210,12 +211,12 @@ export class SaveLoadUI {
             },
             false
         );
-        
+
         // Set up file input listener
         setTimeout(() => {
             const fileInput = document.getElementById('importFile');
             const confirmBtn = document.querySelector('.dialog-option[value="confirm"]');
-            
+
             fileInput.addEventListener('change', (e) => {
                 if (confirmBtn) {
                     confirmBtn.disabled = !e.target.files.length;
@@ -223,7 +224,7 @@ export class SaveLoadUI {
             });
         }, 100);
     }
-    
+
     setupSaveLoadEventListeners() {
         // Find elements within the current dialog
         const dialogMessage = document.querySelector('#dialogMessage');
@@ -231,28 +232,28 @@ export class SaveLoadUI {
             console.warn('SaveLoadUI: dialogMessage not found');
             return;
         }
-        
+
         // Slot selection
         const slotElements = dialogMessage.querySelectorAll('.save-slot');
         slotElements.forEach(element => {
             element.addEventListener('click', (e) => {
-                if (!e.target.classList.contains('save-btn') && 
-                    !e.target.classList.contains('load-btn') && 
-                    !e.target.classList.contains('delete-btn') && 
+                if (!e.target.classList.contains('save-btn') &&
+                    !e.target.classList.contains('load-btn') &&
+                    !e.target.classList.contains('delete-btn') &&
                     !e.target.classList.contains('export-btn')) {
                     this.selectSlot(parseInt(element.dataset.slot));
                 }
             });
         });
-        
+
         // Save buttons
         const saveButtons = dialogMessage.querySelectorAll('.save-btn');
         saveButtons.forEach(button => {
-            button.addEventListener('click', () => {
-                this.handleSave(parseInt(button.dataset.slot));
+            button.addEventListener('click', async () => {
+                await this.handleSave(parseInt(button.dataset.slot));
             });
         });
-        
+
         // Load buttons
         const loadButtons = dialogMessage.querySelectorAll('.load-btn');
         loadButtons.forEach(button => {
@@ -260,7 +261,7 @@ export class SaveLoadUI {
                 await this.handleLoad(parseInt(button.dataset.slot));
             });
         });
-        
+
         // Delete buttons
         const deleteButtons = dialogMessage.querySelectorAll('.delete-btn');
         deleteButtons.forEach(button => {
@@ -268,7 +269,7 @@ export class SaveLoadUI {
                 this.handleDelete(parseInt(button.dataset.slot));
             });
         });
-        
+
         // Export buttons
         const exportButtons = dialogMessage.querySelectorAll('.export-btn');
         exportButtons.forEach(button => {
@@ -276,7 +277,7 @@ export class SaveLoadUI {
                 this.handleExport(parseInt(button.dataset.slot));
             });
         });
-        
+
         // Import button (in dialog options)
         const importBtn = document.querySelector('.dialog-option[value="import"]');
         if (importBtn) {
@@ -284,7 +285,7 @@ export class SaveLoadUI {
                 this.showImportDialog();
             });
         }
-        
+
         // Cancel button (in dialog options)
         const cancelBtn = document.querySelector('.dialog-option[value="cancel"]');
         if (cancelBtn) {
@@ -293,10 +294,10 @@ export class SaveLoadUI {
             });
         }
     }
-    
+
     selectSlot(slot) {
         this.selectedSlot = slot;
-        
+
         // Update visual selection
         const dialogMessage = document.querySelector('#dialogMessage');
         if (dialogMessage) {
@@ -309,35 +310,36 @@ export class SaveLoadUI {
             });
         }
     }
-    
-    handleSave(slot) {
+
+    async handleSave(slot) {
         const gameData = this.game.currentMode.getSaveData();
-        const result = this.saveSystem.saveGame(slot, gameData);
-        
+        const result = await this.saveSystem.saveGame(slot, gameData);
+
         if (result.success) {
             this.game.ui.showNotification(`Game saved to slot ${slot}`, 'success');
-            this.hideDialog();
+            // Refresh the dialog to show updated save information
+            this.showSaveDialog();
         } else {
             this.game.ui.showNotification(`Failed to save: ${result.error}`, 'error');
         }
     }
-    
+
     async handleLoad(slot) {
         console.log('SaveLoadUI: handleLoad called for slot:', slot);
-        
+
         // Check if save data exists in the SaveSystem
         const saveInfo = this.saveSystem.getSaveInfo(slot);
         console.log('SaveLoadUI: saveInfo for slot', slot, ':', saveInfo);
-        
+
         const result = this.saveSystem.loadGame(slot);
         console.log('SaveLoadUI: loadGame result:', result);
-        
+
         if (result.success) {
             if (this.game && this.game.ui && typeof this.game.ui.showNotification === 'function') {
                 this.game.ui.showNotification(`Game loaded from slot ${slot}`, 'success');
             }
             this.hideDialog();
-            
+
             try {
                 // Load the game data
                 await this.game.loadGameFromData(result.saveData);
@@ -353,7 +355,7 @@ export class SaveLoadUI {
             }
         }
     }
-    
+
     handleDelete(slot) {
         if (this.game && this.game.ui && typeof this.game.ui.showConfirmDialog === 'function') {
             this.game.ui.showConfirmDialog(
@@ -361,7 +363,7 @@ export class SaveLoadUI {
                 `Are you sure you want to delete the save in slot ${slot}? This cannot be undone.`,
                 () => {
                     const result = this.saveSystem.deleteSave(slot);
-                    
+
                     if (result.success) {
                         if (this.game && this.game.ui && typeof this.game.ui.showNotification === 'function') {
                             this.game.ui.showNotification(`Save deleted from slot ${slot}`, 'success');
@@ -376,10 +378,10 @@ export class SaveLoadUI {
             );
         }
     }
-    
+
     handleExport(slot) {
         const result = this.saveSystem.exportSave(slot);
-        
+
         if (result.success) {
             if (this.game && this.game.ui && typeof this.game.ui.showNotification === 'function') {
                 this.game.ui.showNotification(`Save exported from slot ${slot}`, 'success');
@@ -390,7 +392,7 @@ export class SaveLoadUI {
             }
         }
     }
-    
+
     handleImport(file) {
         if (!file) {
             if (this.game && this.game.ui && typeof this.game.ui.showNotification === 'function') {
@@ -398,14 +400,14 @@ export class SaveLoadUI {
             }
             return;
         }
-        
+
         const reader = new FileReader();
         reader.onload = (e) => {
             const jsonData = e.target.result;
             const slot = parseInt(document.querySelector('input[name="importSlot"]:checked').value);
-            
+
             const result = this.saveSystem.importSave(slot, jsonData);
-            
+
             if (result.success) {
                 if (this.game && this.game.ui && typeof this.game.ui.showNotification === 'function') {
                     this.game.ui.showNotification(`Save imported to slot ${slot}`, 'success');
@@ -421,16 +423,16 @@ export class SaveLoadUI {
                 }
             }
         };
-        
+
         reader.onerror = () => {
             if (this.game && this.game.ui && typeof this.game.ui.showNotification === 'function') {
                 this.game.ui.showNotification('Failed to read file', 'error');
             }
         };
-        
+
         reader.readAsText(file);
     }
-    
+
     hideDialog() {
         // Use the UI's hideDialog method instead of directly manipulating elements
         if (this.game && this.game.ui && typeof this.game.ui.hideDialog === 'function') {

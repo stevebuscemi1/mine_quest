@@ -2,10 +2,13 @@
   "name": "mine-quest",
   "version": "0.4.7",
   "description": "Mine Quest - An underground explorer game",
+  "main": "electron-main.js",
   "scripts": {
     "start": "npx http-server . -p 8000 -c-1",
     "dev": "npx http-server . -p 8000 -c-1 --cors",
-    "preview": "npx http-server . -p 8000 -c-1 --cors -o"
+    "preview": "npx http-server . -p 8000 -c-1 --cors -o",
+    "electron:start": "electron .",
+    "electron:build": "electron-builder"
   },
   "keywords": [
     "game",
@@ -17,6 +20,24 @@
   "author": "Mine Quest Team",
   "license": "MIT",
   "devDependencies": {
+    "electron": "^39.2.4",
+    "electron-builder": "^26.0.12",
     "http-server": "^14.1.1"
+  },
+  "build": {
+    "appId": "com.minequest.game",
+    "productName": "Mine Quest",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "files": [
+      "**/*",
+      "!dist/*",
+      "!node_modules/*"
+    ]
   }
 }

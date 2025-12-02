@@ -1,95 +1,97 @@
 // js/ui/StartPage.js
 
 import { Utils } from '../utils/Utils.js';
+import { Sanitizer } from '../utils/Sanitizer.js';
 
 export class StartPage {
-    constructor() {
+    constructor(saveSystem) {
+        this.saveSystem = saveSystem;
         this.container = document.getElementById('startPage');
         this.particles = [];
         this.animationFrame = null;
         this.lastTime = 0;
-        
+
         // Background layers
         this.layers = {
             layer1: this.container.querySelector('.layer-1'),
             layer2: this.container.querySelector('.layer-2'),
             layer3: this.container.querySelector('.layer-3')
         };
-        
+
         // UI elements
         this.title = this.container.querySelector('.game-title');
         this.subtitle = this.container.querySelector('.subtitle');
         this.menuButtons = this.container.querySelector('.menu-buttons');
-        
+
         // State
         this.isVisible = true;
         this.isTransitioning = false;
-        
+
         // Initialize
         this.init();
     }
-    
+
     init() {
         console.log('StartPage: Initializing...');
-        
+
         // Check if elements exist
         this.debugCheckElements();
-        
+
         this.createParticles();
         this.setupEventListeners();
         this.startAnimation();
         this.initializeParallax();
         this.addKeyboardNavigation();
-        
+
         // Ensure proper z-index
         this.container.style.zIndex = '1000';
-        
+
         console.log('StartPage: Initialization complete');
     }
-    
+
     debugCheckElements() {
         console.log('StartPage: Checking elements...');
-        
+
         if (!this.container) {
             console.error('StartPage: Container element not found!');
             return;
         }
-        
+
         if (!this.menuButtons) {
             console.error('StartPage: Menu buttons container not found!');
             return;
         }
-        
+
         const buttons = this.container.querySelectorAll('.menu-btn');
         console.log(`StartPage: Found ${buttons.length} menu buttons`);
-        
+
         buttons.forEach((button, index) => {
             console.log(`StartPage: Button ${index} - ID: ${button.id}, Text: ${button.textContent}`);
         });
     }
-    
+
     createParticles() {
         for (let i = 0; i < 50; i++) {
             this.createParticle(true);
         }
     }
-    
+
     createParticle(initial = false) {
         const particle = document.createElement('div');
         particle.className = 'particle';
-        
+
         const size = Utils.randomFloat(1, 3);
         const opacity = Utils.randomFloat(0.3, 0.8);
         const duration = Utils.randomFloat(10, 20);
         const delay = initial ? Utils.randomFloat(0, 10) : 0;
-        
+
         particle.style.width = size + 'px';
         particle.style.height = size + 'px';
         particle.style.opacity = opacity;
         particle.style.left = Utils.randomFloat(0, 100) + '%';
         particle.style.animationDelay = delay + 's';
         particle.style.animationDuration = duration + 's';
-        
+
         this.container.querySelector('.animated-background').appendChild(particle);
         this.particles.push({
             element: particle,
@@ -101,59 +103,59 @@ export class StartPage {
             duration: duration
         });
     }
-    
+
     setupEventListeners() {
         console.log('StartPage: Setting up event listeners...');
-        
+
         // Button click effects
         const buttons = this.container.querySelectorAll('.menu-btn');
         console.log(`StartPage: Setting up listeners for ${buttons.length} buttons`);
-        
+
         buttons.forEach((button, index) => {
             console.log(`StartPage: Adding click listener to button ${index}: ${button.id}`);
-            
+
             // Add click listener
             button.addEventListener('click', (e) => {
                 console.log(`StartPage: Button clicked! ID: ${button.id}, Text: ${button.textContent}`);
-                
+
                 // Check for shift+click on Start Quest button to enter debug mode
                 if (button.id === 'startStandard' && e.shiftKey) {
                     console.log('StartPage: Shift+Click detected! Starting DEBUG MODE...');
                     this.createClickEffect(e);
-                    
+
                     // Prevent multiple clicks during transition
                     if (this.isTransitioning) {
                         console.log('StartPage: Already transitioning, ignoring click');
                         return;
                     }
-                    
+
                     this.isTransitioning = true;
                     this.startGame('debug');
                     return;
                 }
-                
+
                 this.createClickEffect(e);
                 this.handleButtonClick(e);
             });
-            
+
             // Add hover effects
             button.addEventListener('mouseenter', (e) => {
                 console.log(`StartPage: Mouse enter on button: ${button.id}`);
                 this.createHoverEffect(e.target);
             });
-            
+
             button.addEventListener('mouseleave', (e) => {
                 console.log(`StartPage: Mouse leave on button: ${button.id}`);
                 this.removeHoverEffect(e.target);
             });
         });
-        
+
         // Mouse movement for parallax
         document.addEventListener('mousemove', (e) => {
             this.targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
             this.targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
         });
-        
+
         // Touch movement for mobile
         document.addEventListener('touchmove', (e) => {
             if (e.touches.length > 0) {
@@ -161,26 +163,26 @@ export class StartPage {
                 this.targetMouseY = (e.touches[0].clientY / window.innerHeight - 0.5) * 2;
             }
         });
-        
+
         console.log('StartPage: Event listeners set up complete');
     }
-    
+
     handleButtonClick(e) {
         console.log('StartPage: handleButtonClick called');
-        
+
         const button = e.currentTarget;
         const action = button.id.replace('start', '').toLowerCase();
-        
+
         console.log(`StartPage: Button action: ${action}`);
-        
+
         // Prevent multiple clicks during transition
         if (this.isTransitioning) {
             console.log('StartPage: Already transitioning, ignoring click');
             return;
         }
-        
+
         this.isTransitioning = true;
-        
+
         // Handle different button actions
         switch (action) {
             case 'loadquest':
@@ -212,14 +214,14 @@ export class StartPage {
                 this.isTransitioning = false;
         }
     }
-    
+
     startGame(mode) {
         console.log(`StartPage: startGame called with mode: ${mode}`);
-        
+
         // Hide start page
         this.hide(() => {
             console.log('StartPage: Start page hidden, showing game container');
-            
+
             // Show game container
             const gameContainer = document.getElementById('gameContainer');
             if (gameContainer) {
@@ -229,55 +231,55 @@ export class StartPage {
             } else {
                 console.error('StartPage: Game container not found!');
             }
-            
+
             // Trigger game start event
             console.log('StartPage: Triggering startPage:startGame event');
             const event = new CustomEvent('startPage:startGame', {
                 detail: { mode: mode }
             });
-            
+
             // Check if event was dispatched successfully
             if (document.dispatchEvent(event)) {
                 console.log('StartPage: Event dispatched successfully');
             } else {
                 console.error('StartPage: Failed to dispatch event');
             }
-            
+
             // Reset transition state
             this.isTransitioning = false;
         });
     }
-    
+
     hide(callback) {
         console.log('StartPage: Hiding start page');
-        
+
         this.isVisible = false;
-        
+
         // Animate out
         this.container.style.transition = 'opacity 0.5s ease';
         this.container.style.opacity = '0';
-        
+
         setTimeout(() => {
             this.container.classList.add('hidden');
             this.container.style.opacity = '1';
-            
+
             console.log('StartPage: Start page hidden');
-            
+
             if (callback) {
                 callback();
             }
         }, 500);
     }
-    
+
     show() {
         console.log('StartPage: Showing start page');
-        
+
         this.isVisible = true;
         this.isTransitioning = false;
-        
+
         this.container.classList.remove('hidden');
         this.container.style.opacity = '0';
-        
+
         // Animate in
         setTimeout(() => {
             this.container.style.transition = 'opacity 0.5s ease';
@@ -285,11 +287,11 @@ export class StartPage {
             console.log('StartPage: Start page visible');
         }, 10);
     }
-    
+
     createClickEffect(e) {
         const button = e.currentTarget;
         const rect = button.getBoundingClientRect();
-        
+
         const ripple = document.createElement('div');
         ripple.className = 'ripple';
         ripple.style.position = 'absolute';
@@ -299,16 +301,16 @@ export class StartPage {
         ripple.style.backgroundColor = 'rgba(255, 255, 255, 0.5)';
         ripple.style.transform = 'translate(-50%, -50%)';
         ripple.style.pointerEvents = 'none';
-        
+
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
         ripple.style.left = x + 'px';
         ripple.style.top = y + 'px';
-        
+
         button.style.position = 'relative';
         button.style.overflow = 'hidden';
         button.appendChild(ripple);
-        
+
         ripple.animate([
             { transform: 'translate(-50%, -50%) scale(0)', opacity: 1 },
             { transform: 'translate(-50%, -50%) scale(4)', opacity: 0 }
@@ -319,87 +321,87 @@ export class StartPage {
             button.removeChild(ripple);
         };
     }
-    
+
     createHoverEffect(button) {
         button.style.boxShadow = '0 0 30px rgba(255, 255, 255, 0.5)';
         button.style.transform = 'translateY(-2px) scale(1.05)';
     }
-    
+
     removeHoverEffect(button) {
         button.style.boxShadow = '';
         button.style.transform = '';
     }
-    
+
     initializeParallax() {
         this.updateParallax();
     }
-    
+
     updateParallax() {
         this.mouseX += (this.targetMouseX - this.mouseX) * 0.1;
         this.mouseY += (this.targetMouseY - this.mouseY) * 0.1;
-        
+
         this.layers.layer1.style.transform = `translate(${this.mouseX * 10}px, ${this.mouseY * 10}px)`;
         this.layers.layer2.style.transform = `translate(${this.mouseX * 20}px, ${this.mouseY * 20}px)`;
         this.layers.layer3.style.transform = `translate(${this.mouseX * 30}px, ${this.mouseY * 30}px)`;
     }
-    
+
     startAnimation() {
         const animate = (currentTime) => {
             const deltaTime = currentTime - this.lastTime;
             this.lastTime = currentTime;
-            
+
             this.update(deltaTime);
             this.animationFrame = requestAnimationFrame(animate);
         };
-        
+
         this.animationFrame = requestAnimationFrame(animate);
     }
-    
+
     update(deltaTime) {
         this.updateParallax();
         this.updateParticles(deltaTime);
         this.updateTitleAnimation(deltaTime);
     }
-    
+
     updateParticles(deltaTime) {
         this.particleSpawnTimer += deltaTime;
-        
+
         if (this.particleSpawnTimer > 200) {
             this.particleSpawnTimer = 0;
-            
+
             if (this.particles.length >= 50) {
                 const oldParticle = this.particles.shift();
                 oldParticle.element.remove();
             }
-            
+
             this.createParticle();
         }
-        
+
         this.particles = this.particles.filter(particle => {
             particle.y += particle.speed;
-            
+
             if (particle.y > 110) {
                 particle.y = -10;
                 particle.x = Utils.randomFloat(0, 100);
                 particle.element.style.left = particle.x + '%';
             }
-            
+
             return true;
         });
     }
-    
+
     updateTitleAnimation(deltaTime) {
         const time = Date.now() / 1000;
         const floatY = Math.sin(time) * 5;
         this.title.style.transform = `translateY(${floatY}px)`;
-        
+
         const glowIntensity = Math.sin(time * 2) * 0.3 + 0.7;
         this.title.style.filter = `brightness(${glowIntensity})`;
     }
-    
+
     showChallengesDialog() {
         console.log('StartPage: Showing challenges dialog');
-        
+
         const dialog = document.createElement('div');
         dialog.className = 'start-page-dialog';
         dialog.innerHTML = `
@@ -412,20 +414,20 @@ export class StartPage {
                 </div>
             </div>
         `;
-        
+
         document.body.appendChild(dialog);
-        
+
         dialog.style.position = 'fixed';
         dialog.style.top = '50%';
         dialog.style.left = '50%';
         dialog.style.transform = 'translate(-50%, -50%)';
         dialog.style.zIndex = '2000';
-        
+
         const buttons = dialog.querySelectorAll('.dialog-btn');
         buttons.forEach(btn => {
             btn.addEventListener('click', (e) => {
                 const action = e.target.dataset.action;
-                
+
                 if (action === 'back') {
                     document.body.removeChild(dialog);
                     this.isTransitioning = false;
@@ -436,10 +438,10 @@ export class StartPage {
             });
         });
     }
-    
+
     showOptionsDialog() {
         console.log('StartPage: Showing options dialog');
-        
+
         // Load saved options from localStorage
         let savedOptions = {};
         try {
@@ -450,7 +452,7 @@ export class StartPage {
         } catch (e) {
             console.error('Failed to load options:', e);
         }
-        
+
         const dialog = document.createElement('div');
         dialog.className = 'start-page-dialog';
         dialog.innerHTML = `
@@ -477,13 +479,13 @@ export class StartPage {
                         <h4>Audio</h4>
                         <div class="option-item" style="margin: 10px 0;">
                             <label>Music Volume</label>
-                            <input type="range" id="startMusicVolume" min="0" max="100" value="${savedOptions.musicVolume || 50}" style="width: 100%;">
-                            <span id="startMusicVolumeValue">${savedOptions.musicVolume || 50}%</span>
+                            <input type="range" id="startMusicVolume" min="0" max="100" value="${Sanitizer.sanitizeAttribute(String(savedOptions.musicVolume || 50))}" style="width: 100%;">
+                            <span id="startMusicVolumeValue">${Sanitizer.escapeHTML(String(savedOptions.musicVolume || 50))}%</span>
                         </div>
                         <div class="option-item" style="margin: 10px 0;">
                             <label>SFX Volume</label>
-                            <input type="range" id="startSfxVolume" min="0" max="100" value="${savedOptions.sfxVolume || 50}" style="width: 100%;">
-                            <span id="startSfxVolumeValue">${savedOptions.sfxVolume || 50}%</span>
+                            <input type="range" id="startSfxVolume" min="0" max="100" value="${Sanitizer.sanitizeAttribute(String(savedOptions.sfxVolume || 50))}" style="width: 100%;">
+                            <span id="startSfxVolumeValue">${Sanitizer.escapeHTML(String(savedOptions.sfxVolume || 50))}%</span>
                         </div>
                     </div>
                     
@@ -509,38 +511,38 @@ export class StartPage {
                 </div>
             </div>
         `;
-        
+
         document.body.appendChild(dialog);
-        
+
         dialog.style.position = 'fixed';
         dialog.style.top = '50%';
         dialog.style.left = '50%';
         dialog.style.transform = 'translate(-50%, -50%)';
         dialog.style.zIndex = '2000';
-        
+
         // Set up slider updates
         const musicSlider = dialog.querySelector('#startMusicVolume');
         const sfxSlider = dialog.querySelector('#startSfxVolume');
         const musicValue = dialog.querySelector('#startMusicVolumeValue');
         const sfxValue = dialog.querySelector('#startSfxVolumeValue');
-        
+
         if (musicSlider) {
             musicSlider.addEventListener('input', (e) => {
                 if (musicValue) musicValue.textContent = e.target.value + '%';
             });
         }
-        
+
         if (sfxSlider) {
             sfxSlider.addEventListener('input', (e) => {
                 if (sfxValue) sfxValue.textContent = e.target.value + '%';
             });
         }
-        
+
         const buttons = dialog.querySelectorAll('.dialog-btn');
         buttons.forEach(btn => {
             btn.addEventListener('click', (e) => {
                 const action = e.target.dataset.action;
-                
+
                 if (action === 'apply') {
                     // Save options to localStorage
                     const options = {
@@ -551,7 +553,7 @@ export class StartPage {
                         showFPS: document.getElementById('startShowFPSToggle')?.checked ?? false,
                         showCoords: document.getElementById('startShowCoordsToggle')?.checked ?? false
                     };
-                    
+
                     try {
                         localStorage.setItem('minequest_options', JSON.stringify(options));
                         console.log('Options saved:', options);
@@ -559,16 +561,16 @@ export class StartPage {
                         console.error('Failed to save options:', e);
                     }
                 }
-                
+
                 document.body.removeChild(dialog);
                 this.isTransitioning = false;
             });
         });
     }
-    
+
     showHowToPlayDialog() {
         console.log('StartPage: Showing how to play dialog');
-        
+
         const dialog = document.createElement('div');
         dialog.className = 'start-page-dialog';
         dialog.innerHTML = `
@@ -617,15 +619,15 @@ export class StartPage {
                 </div>
             </div>
         `;
-        
+
         document.body.appendChild(dialog);
-        
+
         dialog.style.position = 'fixed';
         dialog.style.top = '50%';
         dialog.style.left = '50%';
         dialog.style.transform = 'translate(-50%, -50%)';
         dialog.style.zIndex = '2000';
-        
+
         const backBtn = dialog.querySelector('[data-action="back"]');
         backBtn.addEventListener('click', () => {
             document.body.removeChild(dialog);
@@ -662,19 +664,19 @@ export class StartPage {
                             <div class="save-details" style="display: flex; gap: 20px; flex-wrap: wrap;">
                                 <div class="save-stat">
                                     <span style="color: #888;">Level:</span>
-                                    <span style="color: #fff; font-weight: bold;">${save?.player?.level || '???'}</span>
+                                    <span style="color: #fff; font-weight: bold;">${Sanitizer.escapeHTML(String(save?.player?.level || '???'))}</span>
                                 </div>
                                 <div class="save-stat">
                                     <span style="color: #888;">Area:</span>
-                                    <span style="color: #fff; font-weight: bold;">${save?.currentArea?.name || 'Unknown'}</span>
+                                    <span style="color: #fff; font-weight: bold;">${Sanitizer.escapeHTML(save?.currentArea?.name || 'Unknown')}</span>
                                 </div>
                                 <div class="save-stat">
                                     <span style="color: #888;">Coins:</span>
-                                    <span style="color: #FFD700; font-weight: bold;">${save?.player?.coins ? save.player.coins.toLocaleString() : '???'}</span>
+                                    <span style="color: #FFD700; font-weight: bold;">${Sanitizer.escapeHTML(save?.player?.coins ? save.player.coins.toLocaleString() : '???')}</span>
                                 </div>
                                 <div class="save-stat">
                                     <span style="color: #888;">Mode:</span>
-                                    <span style="color: #fff; font-weight: bold;">${save?.mode || 'Unknown'}</span>
+                                    <span style="color: #fff; font-weight: bold;">${Sanitizer.escapeHTML(save?.mode || 'Unknown')}</span>
                                 </div>
                             </div>
                         </div>
@@ -753,10 +755,16 @@ export class StartPage {
     }
 
     getSaveSlots() {
-        // Use the SaveSystem to get save data (handles compression/decompression)
-        if (window.saveSystem) {
-            const saveSlots = window.saveSystem.getSaveSlots();
-            return saveSlots.map(slot => slot.data); // Extract the actual save data
+        // Use the injected SaveSystem
+        if (this.saveSystem) {
+            const saveSlots = this.saveSystem.getSaveSlots();
+            const result = [null, null, null];
+            saveSlots.forEach(slot => {
+                if (slot.slot >= 1 && slot.slot <= 3) {
+                    result[slot.slot - 1] = slot.data;
+                }
+            });
+            return result;
         }
 
         // Fallback: load directly from localStorage (with decompression)
@@ -866,7 +874,7 @@ export class StartPage {
 
     handleExitGame() {
         console.log('StartPage: Handling exit game');
-        
+
         const dialog = document.createElement('div');
         dialog.className = 'start-page-dialog';
         dialog.innerHTML = `
@@ -879,23 +887,23 @@ export class StartPage {
                 </div>
             </div>
         `;
-        
+
         document.body.appendChild(dialog);
-        
+
         dialog.style.position = 'fixed';
         dialog.style.top = '50%';
         dialog.style.left = '50%';
         dialog.style.transform = 'translate(-50%, -50%)';
         dialog.style.zIndex = '2000';
-        
+
         const buttons = dialog.querySelectorAll('.dialog-btn');
         buttons.forEach(btn => {
             btn.addEventListener('click', (e) => {
                 const action = e.target.dataset.action;
-                
+
                 document.body.removeChild(dialog);
                 this.isTransitioning = false;
-                
+
                 if (action === 'confirm') {
                     window.close();
                     window.location.href = 'about:blank';
@@ -903,14 +911,14 @@ export class StartPage {
             });
         });
     }
-    
+
     addKeyboardNavigation() {
         let currentButtonIndex = 0;
         const buttons = Array.from(this.container.querySelectorAll('.menu-btn'));
-        
+
         document.addEventListener('keydown', (e) => {
             if (!this.isVisible) return;
-            
+
             switch (e.key) {
                 case 'ArrowUp':
                     e.preventDefault();
@@ -929,20 +937,20 @@ export class StartPage {
             }
         });
     }
-    
+
     highlightButton(button) {
         // Remove highlight from all buttons
         const buttons = this.container.querySelectorAll('.menu-btn');
         buttons.forEach(btn => btn.classList.remove('highlighted'));
-        
+
         // Add highlight to current button
         button.classList.add('highlighted');
         button.focus();
     }
-    
+
     cleanup() {
         this.stopAnimation();
-        
+
         this.particles.forEach(particle => {
             particle.element.remove();
         });

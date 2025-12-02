@@ -4,6 +4,7 @@ import { GAME_MODES, GRID_SIZE, CELL_SIZE, CANVAS_SIZE, COLORS, CONTROLS, ASSET_
 import { StartPage } from './ui/StartPage.js';
 import { Game } from './core/Game.js';
 import { LoadingManager } from './systems/LoadingManager.js';
+import { SaveSystem } from './systems/SaveSystem.js';
 
 class MineQuest {
     constructor() {
@@ -12,15 +13,20 @@ class MineQuest {
         this.currentMode = null;
         this.isInitialized = false;
         this.loadingManager = new LoadingManager();
+        this.saveSystem = new SaveSystem();
     }
-    
+
     async init() {
         console.log('=== Mine Quest Initialization ===');
 
         try {
+            // Initialize save system first
+            console.log('Initializing save system...');
+            await this.saveSystem.initialize();
+
             // Initialize start page
             console.log('Initializing start page...');
-            this.startPage = new StartPage();
+            this.startPage = new StartPage(this.saveSystem);
 
             // Set up event listeners for start page
             this.setupStartPageListeners();
@@ -44,10 +50,10 @@ class MineQuest {
             this.handleInitializationError(error);
         }
     }
-    
+
     setupStartPageListeners() {
         console.log('Setting up start page listeners...');
-        
+
         // Listen for start page events
         document.addEventListener('startPage:startGame', (e) => {
             console.log('Start page start game event received:', e.detail);
@@ -62,9 +68,9 @@ class MineQuest {
             this.loadGame(saveData, slotIndex);
         });
 
-        console.log('Start page listeners set up');
+        console.log('StartPage listeners set up');
     }
-    
+
     async loadGame(saveData, slotIndex) {
         console.log(`=== Loading Game ===`);
         console.log('Save data:', saveData);
@@ -86,7 +92,7 @@ class MineQuest {
 
                 try {
                     // Create and initialize game
-                    this.game = new Game();
+                    this.game = new Game(this.saveSystem);
 
                     // Set up game event listeners
                     this.setupGameListeners();
@@ -158,7 +164,7 @@ class MineQuest {
 
                 try {
                     // Create and initialize game
-                    this.game = new Game();
+                    this.game = new Game(this.saveSystem);
 
                     // Set up game event listeners
                     this.setupGameListeners();
@@ -212,33 +218,33 @@ class MineQuest {
         console.log('Main: Force hiding loading screen');
         this.loadingManager.hide();
     }
-    
+
     setupGameListeners() {
         console.log('Setting up game listeners...');
-        
+
         // Listen for game events
         document.addEventListener('game:initialized', () => {
             console.log('Game initialized event received');
         });
-        
+
         document.addEventListener('game:started', () => {
             console.log('Game started event received');
             this.setupTouchControlsToggle();
         });
-        
+
         document.addEventListener('game:returnedToStartPage', () => {
             console.log('Game returned to start page event received');
             this.returnToStartPage();
         });
-        
+
         document.addEventListener('error', (e) => {
             console.error('Game error event received:', e.detail);
             this.handleGameError(e.detail);
         });
-        
+
         console.log('Game listeners set up');
     }
-    
+
     setupTouchControlsToggle() {
         const toggleBtn = document.getElementById('touchControlsToggle');
         if (toggleBtn) {
@@ -248,23 +254,23 @@ class MineQuest {
             console.log('Touch controls toggle set up');
         }
     }
-    
+
     returnToStartPage() {
         console.log('Returning to start page');
-        
+
         // Stop game
         if (this.game) {
             this.game.stop();
             this.game = null;
         }
-        
+
         // Show start page
         this.startPage.show();
-        
+
         // Reset state
         this.currentMode = null;
     }
-    
+
     handleGameStartError(error) {
         console.error('Game start error:', error);
 
@@ -283,10 +289,10 @@ class MineQuest {
             }
         );
     }
-    
+
     handleGameError(error) {
         console.error('Game error:', error);
-        
+
         // Show error notification
         if (this.game && this.game.ui) {
             this.game.ui.showNotification(
@@ -296,10 +302,10 @@ class MineQuest {
             );
         }
     }
-    
+
     handleInitializationError(error) {
         console.error('Initialization error:', error);
-        
+
         // Show fallback error message
         document.body.innerHTML = `
             <div class="fatal-error">
@@ -309,10 +315,10 @@ class MineQuest {
             </div>
         `;
     }
-    
+
     showErrorMessage(title, message, retryCallback) {
         console.log(`Showing error message: ${title} - ${message}`);
-        
+
         const dialog = document.createElement('div');
         dialog.className = 'error-dialog';
         dialog.innerHTML = `
@@ -325,12 +331,12 @@ class MineQuest {
                 </div>
             </div>
         `;
-        
+
         document.body.appendChild(dialog);
-        
+
         const retryBtn = dialog.querySelector('.retry-btn');
         const closeBtn = dialog.querySelector('.close-btn');
-        
+
         retryBtn.addEventListener('click', () => {
             console.log('Retry button clicked');
             document.body.removeChild(dialog);
@@ -338,27 +344,27 @@ class MineQuest {
                 retryCallback();
             }
         });
-        
+
         closeBtn.addEventListener('click', () => {
             console.log('Close button clicked');
             document.body.removeChild(dialog);
         });
     }
-    
+
     detectTouchDevice() {
         const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-        
+
         // Detect mobile OS
         const userAgent = navigator.userAgent.toLowerCase();
         const isAndroid = /android/.test(userAgent);
         const isIOS = /iphone|ipad|ipod/.test(userAgent);
-        const isMobile = /android|iphone|ipad|ipod|blackberry|opera mini|iemobile/.test(userAgent) || 
-                        (window.innerWidth <= 768 && window.innerHeight <= 1024);
-        
+        const isMobile = /android|iphone|ipad|ipod|blackberry|opera mini|iemobile/.test(userAgent) ||
+            (window.innerWidth <= 768 && window.innerHeight <= 1024);
+
         if (isTouchDevice) {
             document.body.classList.add('touch-device');
             console.log('Touch device detected');
-            
+
             // Add specific device classes
             if (isAndroid) {
                 document.body.classList.add('android-device');
@@ -446,18 +452,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
         const game = new MineQuest();
         await game.init();
-        
+
         // Set up global access for debugging
         window.MineQuest = game;
-        
+
         // Enable debug mode if URL parameter is present
         if (window.location.search.includes('debug=true')) {
             console.log('Debug mode enabled');
         }
-        
+
     } catch (error) {
         console.error('Failed to initialize Mine Quest:', error);
-        
+
         // Show fallback error message
         document.body.innerHTML = `
             <div class="fatal-error">

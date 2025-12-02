@@ -1,6 +1,7 @@
 // js/ui/OptionsUI.js
 
 const STORAGE_KEY = 'minequest_options';
+import { Sanitizer } from '../utils/Sanitizer.js';
 
 const DEFAULT_OPTIONS = {
     fogOfWar: true,
@@ -73,13 +74,13 @@ export class OptionsUI {
                     <h4>${SECTION_TITLES.audio}</h4>
                     <div class="option-item" ${itemStyle}>
                         <label>Music Volume</label>
-                        <input type="range" id="${prefix}MusicVolume" min="0" max="100" value="${opts.musicVolume}" ${sliderStyle}>
-                        <span id="${prefix}MusicVolumeValue">${opts.musicVolume}%</span>
+                        <input type="range" id="${prefix}MusicVolume" min="0" max="100" value="${Sanitizer.sanitizeAttribute(String(opts.musicVolume))}" ${sliderStyle}>
+                        <span id="${prefix}MusicVolumeValue">${Sanitizer.escapeHTML(String(opts.musicVolume))}%</span>
                     </div>
                     <div class="option-item" ${itemStyle}>
                         <label>SFX Volume</label>
-                        <input type="range" id="${prefix}SfxVolume" min="0" max="100" value="${opts.sfxVolume}" ${sliderStyle}>
-                        <span id="${prefix}SfxVolumeValue">${opts.sfxVolume}%</span>
+                        <input type="range" id="${prefix}SfxVolume" min="0" max="100" value="${Sanitizer.sanitizeAttribute(String(opts.sfxVolume))}" ${sliderStyle}>
+                        <span id="${prefix}SfxVolumeValue">${Sanitizer.escapeHTML(String(opts.sfxVolume))}%</span>
                     </div>
                 </div>
                 <div class="option-group" ${groupStyle}>

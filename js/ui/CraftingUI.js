@@ -2,6 +2,7 @@
 
 import { CRAFTING_TIERS, CRAFTING_STATES, CRAFTING_CONSTANTS } from '../constants/GameConstants.js';
 import { Utils } from '../utils/Utils.js';
+import { Sanitizer } from '../utils/Sanitizer.js';
 
 export class CraftingUI {
     constructor(game, craftingSystem) {
@@ -722,10 +723,10 @@ export class CraftingUI {
         if (!this.currentTooltipData) return;
 
         this.tooltip.innerHTML = `
-            <p class="tooltip-khazdul">${this.currentTooltipData.khuzdulName}</p>
-            <p class="tooltip-english">${this.currentTooltipData.englishName}</p>
-            <p class="tooltip-explanation">${this.currentTooltipData.explanation}</p>
-            <p class="tooltip-stats">${this.currentTooltipData.stats}</p>
+            <p class="tooltip-khazdul">${Sanitizer.escapeHTML(this.currentTooltipData.khuzdulName)}</p>
+            <p class="tooltip-english">${Sanitizer.escapeHTML(this.currentTooltipData.englishName)}</p>
+            <p class="tooltip-explanation">${Sanitizer.escapeHTML(this.currentTooltipData.explanation)}</p>
+            <p class="tooltip-stats">${Sanitizer.escapeHTML(this.currentTooltipData.stats)}</p>
         `;
 
         this.tooltip.style.visibility = 'visible';
@@ -744,7 +745,7 @@ export class CraftingUI {
         const requiredCount = this.getRequiredCount(material);
 
         this.ingredientTooltip.innerHTML = `
-            <p class="tooltip-name">${materialData?.name || material}</p>
+            <p class="tooltip-name">${Sanitizer.escapeHTML(materialData?.name || material)}</p>
             <p class="tooltip-description">Owned: ${hasCount}/${requiredCount}</p>
         `;
 

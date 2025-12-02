@@ -1,6 +1,7 @@
 // js/ui/SkillsUI.js
 
 import { SKILL_TREES, CELL_TYPES } from '../constants/GameConstants.js';
+import { Sanitizer } from '../utils/Sanitizer.js';
 
 export class SkillsUI {
     constructor(game) {
@@ -37,15 +38,15 @@ export class SkillsUI {
     startKhuzdulAnimation(skill, element) {
         const originalLength = skill.name.length;
         this.clearAnimations();
-        
+
         element.textContent = this.getRandomCirthString(originalLength);
         element.style.fontFamily = "'Noto Sans Runic', serif";
-        
+
         this.animationTimeout1 = setTimeout(() => {
             this.rollingInterval = setInterval(() => {
                 element.textContent = this.getRandomCirthString(originalLength);
             }, 100);
-            
+
             this.animationTimeout2 = setTimeout(() => {
                 this.clearAnimations();
                 element.textContent = skill.name;
@@ -166,13 +167,13 @@ export class SkillsUI {
         const isMaxed = currentLevel >= maxLevel;
 
         const canUpgrade = skill.canUnlock && !isMaxed;
-        
+
         element.innerHTML = `
-            <div class="skill-icon">${skill.icon}</div>
+            <div class="skill-icon">${Sanitizer.escapeHTML(skill.icon)}</div>
             <div class="skill-info">
                 <div class="skill-name" style="font-family: 'Noto Sans Runic', serif; font-weight: 700; color: #9b59b6;">${this.getRandomCirthString(skill.name.length)}</div>
-                <div class="skill-description">${skill.description}</div>
-                <div class="skill-level">Level: ${currentLevel}/${maxLevel}</div>
+                <div class="skill-description">${Sanitizer.escapeHTML(skill.description)}</div>
+                <div class="skill-level">Level: ${skill.currentLevel}/${skill.maxLevel}</div>
                 <div class="skill-cost">Cost: ${skill.cost} SP</div>
             </div>
             <button class="skill-upgrade-btn ${canUpgrade ? '' : 'disabled'}"
@@ -220,7 +221,7 @@ export class SkillsUI {
             skill.requirements.forEach(reqId => {
                 const reqSkill = this.game.player.skillSystem.getSkillById(reqId);
                 if (reqSkill) {
-                    requirementsText += `<br>• ${reqSkill.name} (Max Level)`;
+                    requirementsText += `<br>• ${Sanitizer.escapeHTML(reqSkill.name)} (Max Level)`;
                 }
             });
             requirementsText += '</div>';
@@ -232,7 +233,7 @@ export class SkillsUI {
         if (skill.effect) {
             Object.entries(skill.effect).forEach(([stat, value]) => {
                 const statName = stat.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
-                effectsText += `<br>• ${statName}: +${value}`;
+                effectsText += `<br>• ${Sanitizer.escapeHTML(statName)}: +${Sanitizer.escapeHTML(String(value))}`;
             });
         }
         effectsText += '</div>';
@@ -241,7 +242,7 @@ export class SkillsUI {
             <div class="skill-tooltip-title">
                 <span class="skill-tooltip-english">${this.getRandomCirthString(skill.name.length)}</span>
             </div>
-            <div class="skill-tooltip-description">${skill.description}</div>
+            <div class="skill-tooltip-description">${Sanitizer.escapeHTML(skill.description)}</div>
             <div class="skill-tooltip-level">Tier: ${skill.tier} | Max Level: ${skill.maxLevel}</div>
             <div class="skill-tooltip-cost">Skill Points: ${skill.cost}</div>
             ${requirementsText}
@@ -255,24 +256,24 @@ export class SkillsUI {
         // Show tooltip temporarily to get dimensions
         this.tooltipElement.style.display = 'block';
         this.tooltipElement.style.visibility = 'hidden';
-        
+
         // Position tooltip relative to the skill node
         const rect = event.target.getBoundingClientRect();
         const tooltipRect = this.tooltipElement.getBoundingClientRect();
-        
+
         // Position above the element if there's space, otherwise below
         let top = rect.top - tooltipRect.height - 10;
         if (top < 10) { // Not enough space above
             top = rect.bottom + 10;
         }
-        
+
         // Center horizontally on the element
         const left = rect.left + (rect.width / 2) - (tooltipRect.width / 2);
-        
+
         // Keep within viewport bounds
         const maxLeft = window.innerWidth - tooltipRect.width - 10;
         const finalLeft = Math.max(10, Math.min(left, maxLeft));
-        
+
         this.tooltipElement.style.left = finalLeft + 'px';
         this.tooltipElement.style.top = top + 'px';
         this.tooltipElement.style.visibility = 'visible';
